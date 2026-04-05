@@ -1,0 +1,64 @@
+name: adaptive-pricing-environment
+description: >
+  Adaptive Pricing Environment is a production-style OpenEnv task suite that simulates
+  dynamic pricing decisions across stable, shifting, and elastic demand conditions.
+entrypoint: env/env.py:AdaptivePricingEnvironment
+environment:
+  observation_model: env/models.py:Observation
+  action_model: env/models.py:Action
+  reward_model: env/models.py:Reward
+  apis:
+    - reset()
+    - step(action)
+    - state()
+tasks:
+  - id: adaptive-pricing-easy
+    name: Static Demand Profit Maximization
+    difficulty: easy
+    objective: Maximize profit in a stable medium-demand market.
+  - id: adaptive-pricing-medium
+    name: Adaptive Pricing Under Demand Shifts
+    difficulty: medium
+    objective: Adapt price levels as demand fluctuates over time.
+  - id: adaptive-pricing-hard
+    name: Elastic Demand Revenue Optimization
+    difficulty: hard
+    objective: Maximize revenue under demand shifts and higher price elasticity.
+schemas:
+  observation:
+    demand_level:
+      type: integer
+      enum: [1, 2, 3]
+    time_step:
+      type: integer
+      minimum: 0
+    last_price:
+      type: number
+      minimum: 0
+    task_id:
+      type: string
+  action:
+    price_level:
+      type: integer
+      enum: [0, 1, 2]
+  reward:
+    reward:
+      type: number
+      minimum: 0.0
+      maximum: 1.0
+    revenue:
+      type: number
+      minimum: 0.0
+    customers:
+      type: integer
+      minimum: 0
+    penalty:
+      type: number
+      minimum: 0.0
+    price:
+      type: number
+      minimum: 0.0
+grading:
+  scorer: env/graders.py:grade_episode
+  aggregate: env/graders.py:aggregate_scores
+  deterministic: true
